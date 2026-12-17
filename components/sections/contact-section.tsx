@@ -6,7 +6,6 @@ import {
   HEAD_OFFICE as OFFICE_ADDRESS,
   MAP_EMBED_SRC,
   PHONE_PRIMARY,
-  PHONE_SECONDARY,
 } from "@/lib/contact";
 
 const HEAD_OFFICE = `HEAD OFFICE: ${OFFICE_ADDRESS}`;
@@ -43,9 +42,6 @@ export function ContactSection({
             </a>
             <a href={`tel:${PHONE_PRIMARY.tel}`} className="hover:underline">
               {PHONE_PRIMARY.display}
-            </a>
-            <a href={`tel:${PHONE_SECONDARY.tel}`} className="hover:underline">
-              {PHONE_SECONDARY.display}
             </a>
           </div>
         </div>

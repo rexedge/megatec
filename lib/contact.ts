@@ -9,16 +9,12 @@
  */
 
 /** Digits only, no "+" — wa.me rejects anything else. */
-export const WHATSAPP_NUMBER = "2349043154982";
+export const WHATSAPP_NUMBER = "2349043327345";
 
+/** The one published number, for calls and WhatsApp. */
 export const PHONE_PRIMARY = {
-  display: "+234 904 315 4982",
-  tel: "+2349043154982",
-};
-
-export const PHONE_SECONDARY = {
-  display: "+234 913 821 0191",
-  tel: "+2349138210191",
+  display: "+234 904 332 7345",
+  tel: "+2349043327345",
 };
 
 /**
