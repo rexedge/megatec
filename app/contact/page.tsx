@@ -9,7 +9,6 @@ import {
   HEAD_OFFICE,
   MAP_EMBED_SRC,
   PHONE_PRIMARY,
-  PHONE_SECONDARY,
   WHATSAPP_NUMBER,
 } from "@/lib/contact";
 import { SOCIAL_LINKS } from "@/lib/nav";
@@ -49,9 +48,6 @@ export default function ContactPage() {
             <Tile icon={<PhoneIcon />} title="Call us">
               <a href={`tel:${PHONE_PRIMARY.tel}`} className="block hover:underline">
                 {PHONE_PRIMARY.display}
-              </a>
-              <a href={`tel:${PHONE_SECONDARY.tel}`} className="block hover:underline">
-                {PHONE_SECONDARY.display}
               </a>
             </Tile>
             <Tile icon={<ChatIcon />} title="WhatsApp">
