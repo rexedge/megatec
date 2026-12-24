@@ -1,10 +1,12 @@
 import { EMAIL } from "@/lib/contact";
 import type { EnquiryForm } from "@/lib/enquiry";
 import { mailer } from "@/lib/mail";
+import { appendToSheet } from "@/lib/sheet";
 
 /**
  * Emails website form submissions to sales@ (punch list SW-05) by signing in
- * to the website@ mailbox on Mega-Tec's QServers mail server (lib/mail).
+ * to the website@ mailbox on Mega-Tec's QServers mail server (lib/mail), and
+ * backs each one up to a Google Sheet (lib/sheet).
  *
  * Environment — .env.local on a laptop, Vercel project settings when deployed:
  *   SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS   the website@ mailbox, port 465
@@ -131,6 +133,23 @@ function compose(e: Clean, site: string) {
   };
 }
 
+/** One spreadsheet row, in the order of HEADERS in scripts/enquiry-sheet.gs. */
+function sheetRow(e: Clean, site: string) {
+  return [
+    lagosTime(),
+    FORM_NAMES[e.form],
+    e.name,
+    e.phone,
+    e.company,
+    e.email,
+    e.product,
+    e.needs.join(", "),
+    e.message,
+    e.sheet && new URL(e.sheet, site).toString(),
+    new URL(e.page || "/", site).toString(),
+  ];
+}
+
 export async function POST(request: Request) {
   // Only this site's own pages may post here.
   const origin = request.headers.get("origin");
@@ -151,13 +170,18 @@ export async function POST(request: Request) {
   // A bot filled the hidden field: answer as if it worked, send nothing.
   if (enquiry.trap) return Response.json({ ok: true });
 
+  const site = new URL(request.url).origin;
+  // Started before the email, so a submission is kept even if the mail server is down.
+  const backup = appendToSheet(sheetRow(enquiry, site));
+
   const mail = mailer();
   if (!mail) {
     console.error("[enquiry] SMTP_HOST, SMTP_PORT, SMTP_USER and SMTP_PASS must all be set");
+    await backup;
     return Response.json({ ok: false }, { status: 500 });
   }
 
-  const { subject, text } = compose(enquiry, new URL(request.url).origin);
+  const { subject, text } = compose(enquiry, site);
   try {
     await mail.transporter.sendMail({
       from: { name: "MEGA-TEC Website", address: mail.from },
@@ -168,8 +192,10 @@ export async function POST(request: Request) {
     });
   } catch (error) {
     console.error("[enquiry] sending failed", error);
+    await backup;
     return Response.json({ ok: false }, { status: 502 });
   }
 
+  await backup;
   return Response.json({ ok: true });
 }
